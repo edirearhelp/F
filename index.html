@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>YouTube Downloader</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .app {
+      background: #111;
+      padding: 25px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ff3b3b;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 15px;
+    }
+
+    input, select {
+      background: #222;
+      color: #fff;
+    }
+
+    button {
+      background: #ff3b3b;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #ff0000;
+    }
+
+    .status {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+    <h1>YouTube Downloader</h1>
+
+    <input type="text" id="videoUrl" placeholder="Paste YouTube video link">
+
+    <select id="format">
+      <option value="1080">MP4 1080p</option>
+      <option value="720">MP4 720p</option>
+      <option value="480">MP4 480p</option>
+      <option value="mp3">MP3 Audio</option>
+    </select>
+
+    <button onclick="downloadVideo()">Download</button>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const API_KEY = "e822756a-c336-4300-8eda-140e84cf9190";
+    const API_URL = "https://youtube-download-api.org/api/v1/download";
+
+    async function downloadVideo() {
+      const url = document.getElementById("videoUrl").value.trim();
+      const format = document.getElementById("format").value;
+      const status = document.getElementById("status");
+
+      if (!url) {
+        status.innerText = "Please enter a video link";
+        return;
+      }
+
+      status.innerText = "Processing...";
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            url: url,
+            format: format
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.download_url) {
+          status.innerText = "Starting download...";
+          window.location.href = data.download_url;
+        } else {
+          status.innerText = "Download failed";
+        }
+
+      } catch (error) {
+        status.innerText = "Error connecting to server";
+        console.error(error);
+      }
+    }
+  </script>
+
+</body>
+</html>
